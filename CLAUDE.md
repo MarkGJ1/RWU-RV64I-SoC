@@ -1,7 +1,7 @@
 # RWU-RV64I — Bus Subsystem (AXI4 / AXI4-Lite / BPI)
 
 > Living context file for the Claude Project. Update it when a decision is made,
-> not after every chat. Last reviewed: 2026-12-11
+> not after every chat. Last reviewed: 2026-12-14
 
 ---
 
@@ -48,6 +48,8 @@
 | D3 | No I-cache | Confirmed by professor | — |
 | D4 | First module: simple AXI4-Lite slave BPI, Cummings 4-always FSM, 1 outstanding txn, no skid buffer | Get a verified baseline before optimizing | — |
 | D5 | Verification: module + testbench (Vivado 2024.1 xsim) first, then formal with yosys | — | — |
+| D6 | AXI signal names in uppercase, as in the spec | Matches IHI0022H and existing RTL | 2026-12-14 |
+| D7 | Full-AXI4 I-side master BPI on hold; don't develop yet | Team decision | 2026-12-14 |
 
 ## 5. Open questions
 - [ ] Does the course *require* full AXI4 on the I-side, or is Lite enough?
@@ -60,7 +62,7 @@
 ## 6. Conventions
 - **Language:** SystemVerilog (synthesizable subset for RTL)
 - **FSM style:** Cummings/Chambers SNUG 2019 (Part I)
-- **Naming:** AXI signals per IHI0022H names (`awvalid`, `awready`, ...); active-low reset `aresetn`
+- **Naming:** AXI signals per IHI0022H names in UPPERCASE (`AWVALID`, `AWREADY`, ...); active-low reset `ARESETn`, clock `ACLK`. Crossbar ports add an `s_`/`m_` prefix (`s_AWVALID`, `m_AWVALID`)
 - **Tools:** Vivado 2024.1 (in Docker on Ubuntu), xsim for simulation; target board Zybo (1st gen); yosys for formal
 - **Every module ships with:** testbench, port table, short description of its FSM/handshake behavior
 - **Spec documents:** LaTeX, professor's template ("Spezifikation: How To")
@@ -75,12 +77,16 @@
 ## 8. Module status
 | Module | RTL | TB | Formal | Notes |
 |---|---|---|---|---|
-| AXI4-Lite slave BPI | | | | |
-| AXI4-Lite master BPI (test) | | | | |
-| I-side master BPI | | | | |
-| D-side master BPI | | | | |
-| Address decoder | | | | |
-| AXI4-Lite crossbar | | | | |
+| AXI4-Lite slave BPI (`axil_slave_bpi`) | done | done (simple + full random) | open | 1 outstanding, >= 4 cycles/access, no peripheral wait states |
+| Register-file stub (`bpi_regfile_stub`) | done (sim only) | via slave BPI TBs | — | Stand-in peripheral for TBs |
+| AXI4-Lite master BPI (`axil_master_bpi`) | done | done | open | Native cmd/rsp to AXI-Lite, 1 outstanding |
+| Master + slave BPI integration | — | done (`tb_axil_master_slave`) | — | |
+| I-side master BPI (full AXI4) | on hold (D7) | | | Don't develop yet |
+| D-side master BPI (full AXI4) | | | | |
+| Address decoder | done (inside `axil_xbar`) | via xbar TB | open | Placeholder map: 3x 4 KiB at 0x4000_0000/1000/2000 until top-level team gives the real one |
+| AXI4-Lite crossbar (`axil_xbar`) | done | done (2x3 stress + system TB) | open | N_M x N_S, round-robin per slave, DECERR default slave, 1 rd + 1 wr in flight per master |
 | AXI4-to-Lite bridge | | | | |
-| Skid buffer | | | | |
+| Skid buffer (`axil_skid`) | done | done | open | Full throughput, no comb. in-to-out path; REG=0 gives wires |
 | Peripheral FIFO | | | | |
+
+TB status: all 7 bus TBs pass in Verilator 5.020 (2026-12-14). Still to confirm in Vivado xsim.
