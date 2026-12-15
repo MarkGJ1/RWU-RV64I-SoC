@@ -1,0 +1,6 @@
+# Vivado / simulation output (tcl/<block>/ scripts write here)
+build/
+# Vivado journal/log files when run from the repo root
+vivado*.jou
+vivado*.log
+.Xil/
