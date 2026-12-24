@@ -320,8 +320,8 @@ module tb_axil_master_bpi;
         lat      = int'((t_rsp - t_cmd_hs) / 10);
         exp_resp = resp_of(a);
         idx      = a[6:3];
-        check_true(rsp_err === exp_resp[1], we ? "write: rsp_err does not match BRESP"
-                                               : "read: rsp_err does not match RRESP");
+        if (we) check_true(rsp_err === exp_resp[1], "write: rsp_err does not match BRESP");
+        else    check_true(rsp_err === exp_resp[1], "read: rsp_err does not match RRESP");
         if (we) begin
             check_eq(AW'(seen_aw_addr), AW'(a), "slave saw a different AWADDR");
             check_eq(seen_w_data,       d,      "slave saw different WDATA");

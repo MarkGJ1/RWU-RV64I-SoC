@@ -732,9 +732,9 @@ module tb_axil_slave_bpi;
 
     initial begin : main
         seed_v = SEED;  n_rand = NUM_RANDOM;  n_post = NUM_RANDOM_POST;
-        void'($value$plusargs("SEED=%d",            seed_v));
-        void'($value$plusargs("NUM_RANDOM=%d",      n_rand));
-        void'($value$plusargs("NUM_RANDOM_POST=%d", n_post));
+        if (!$value$plusargs("SEED=%d", seed_v)) seed_v = SEED;
+        if (!$value$plusargs("NUM_RANDOM=%d", n_rand)) n_rand = NUM_RANDOM;
+        if (!$value$plusargs("NUM_RANDOM_POST=%d", n_post)) n_post = NUM_RANDOM_POST;
         rng = 32'h9E37_79B9 ^ (seed_v * 32'h0101_0101);
         if (rng == 32'd0) rng = 32'd1;
         set_profile(0);

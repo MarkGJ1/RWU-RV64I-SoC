@@ -1,9 +1,9 @@
 `timescale 1ns/1ps
 // -----------------------------------------------------------------------------
-// tb_axil_slave_bpi_simple.sv : barebones directed testbench for axil_slave_bpi (SystemVerilog)
+// tb_axil_slave_bpi_directed.sv : short directed testbench for axil_slave_bpi (SystemVerilog)
 //
-// Files:  axil_slave_bpi.sv  bpi_regfile_stub.sv  tb_axil_slave_bpi_simple.sv
-// Top:    tb_axil_slave_bpi_simple      (in Vivado: type "run all" in the Tcl console)
+// Files:  axil_slave_bpi.sv  bpi_regfile_stub.sv  tb_axil_slave_bpi_directed.sv
+// Top:    tb_axil_slave_bpi_directed      (in Vivado: type "run all" in the Tcl console)
 //
 // Register map of the stub (see bpi_regfile_stub.sv):
 //   0x00, 0x08, 0x10  read/write       0x18  read-only (ID)       others -> SLVERR
@@ -14,7 +14,7 @@
 // falling edge (VALID and READY both high) completes at the next rising edge.
 // Every check prints one line; the last line says PASS or FAIL.
 // -----------------------------------------------------------------------------
-module tb_axil_slave_bpi_simple;
+module tb_axil_slave_bpi_directed;
 
     // ---------------------------------------------------------------- clock, reset
     logic clk  = 1'b0;

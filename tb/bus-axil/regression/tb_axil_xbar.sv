@@ -755,14 +755,14 @@ module tb_axil_xbar;
         drain_all();
         log_on = 0;
         begin
-            int viol = 0;
+            automatic int viol = 0;
             for (int i = 0; i + 1 < own_rn && i < 40; i++) if (own_rlog[i] == own_rlog[i + 1]) viol++;
             $display("      %0d read grants logged, %0d consecutive grants to the same master", own_rn, viol);
             check_true(own_rn >= 40, "not enough read grants logged");
             check_true(viol == 0, "round robin (read): a master was granted twice in a row while the other was waiting");
         end
         begin
-            int viol = 0;
+            automatic int viol = 0;
             for (int i = 0; i + 1 < own_n && i < 40; i++) if (own_log[i] == own_log[i + 1]) viol++;
             $display("      %0d write grants logged, %0d consecutive grants to the same master", own_n, viol);
             check_true(own_n >= 40, "not enough grants logged");
