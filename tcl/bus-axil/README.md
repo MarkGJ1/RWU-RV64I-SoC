@@ -32,11 +32,23 @@ out of the current folder.
 
 ## Tests
 
+**Directed** (`tb/bus-axil/directed/`): short, hand-written sequences with one printed
+line per check. Read these first to see how a module behaves.
+
+| Script | Testbench (top) | RTL | Plusargs |
+|---|---|---|---|
+| `sim_axil_skid_directed.tcl` | `tb_axil_skid_directed` | `axil_skid` | none |
+| `sim_axil_slave_bpi_directed.tcl` | `tb_axil_slave_bpi_directed` | `axil_slave_bpi` + `bpi_regfile_stub` | none |
+| `sim_axil_master_bpi_directed.tcl` | `tb_axil_master_bpi_directed` | `axil_master_bpi` | none |
+| `sim_axil_xbar_directed.tcl` | `tb_axil_xbar_directed` | `axil_xbar` + `axil_skid` | none |
+
+**Regression** (`tb/bus-axil/regression/`): self-checking random tests with reference
+model, protocol checks and coverage. Run these after every RTL change.
+
 | Script | Testbench (top) | RTL | Plusargs |
 |---|---|---|---|
 | `sim_axil_skid.tcl` | `tb_axil_skid` | `axil_skid` | `SEED=1 NUM=20000` |
 | `sim_axil_skid_reg0.tcl` | `tb_axil_skid`, generic `REG=0` | `axil_skid` | `SEED=1 NUM=20000` |
-| `sim_axil_slave_bpi_simple.tcl` | `tb_axil_slave_bpi_simple` | `axil_slave_bpi` + `bpi_regfile_stub` | none |
 | `sim_axil_slave_bpi.tcl` | `tb_axil_slave_bpi` | `axil_slave_bpi` + `bpi_regfile_stub` | `SEED=1` |
 | `sim_axil_master_bpi.tcl` | `tb_axil_master_bpi` | `axil_master_bpi` | `SEED=1` |
 | `sim_axil_master_slave.tcl` | `tb_axil_master_slave` | master + slave BPI + stub | `SEED=1 NUM=1500` |
@@ -50,8 +62,17 @@ out of the current folder.
 All tests are defined in one table at the top of `bus_axil_sim.tcl`: the
 testbench, its RTL files, generics and plusargs. To run with another seed,
 change `SEED=` there; add `VCD` to the plusargs of a test to dump `tb.vcd`.
-A new testbench needs a new entry in that table and a two-line `sim_<test>.tcl`
-(copy an existing one).
+A new testbench goes to `directed/` or `regression/` and needs a new entry in that
+table and a two-line `sim_<test>.tcl` (copy an existing one).
+
+## Waveform layouts
+
+In the GUI the directed tests open with their signals already grouped: clock, reset and
+FSM state on top, then the channels, internal signals last. The layouts are in
+`waves/<test>.tcl`, one file per test. To change one, edit its signal lists and source
+the `sim_<test>.tcl` again. A new file `waves/<test>.tcl` is picked up by its name; a test
+without one gets Vivado's default view. A signal that does not exist prints a warning in
+the Tcl console. Batch runs do not use the layouts.
 
 ## Files
 
@@ -59,6 +80,7 @@ A new testbench needs a new entry in that table and a two-line `sim_<test>.tcl`
 |---|---|
 | `bus_axil_sim.tcl` | Shared procedures and the test table; sourced by the other scripts |
 | `sim_<test>.tcl` | Create the project for one test and run it |
+| `waves/<test>.tcl` | Waveform layout of one test (GUI only) |
 | `run_all.tcl` | Run every test (or the ones named after `-tclargs`) and print a summary |
 
 The project part is the Zybo's `xc7z010clg400-1`. It only matters for synthesis.

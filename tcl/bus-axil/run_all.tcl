@@ -18,7 +18,7 @@ foreach t $names {
 set failed 0
 puts "\n======== bus-axil simulation summary ========"
 foreach {t r} $results {
-    puts [format "  %-4s  %-22s %s" [lindex $r 0] $t [lindex $r 1]]
+    puts [format "  %-4s  %-24s %s" [lindex $r 0] $t [lindex $r 1]]
     if {[lindex $r 0] ne "PASS"} { incr failed }
 }
 puts "  [expr {[llength $results] / 2 - $failed}] of [expr {[llength $results] / 2}] passed"

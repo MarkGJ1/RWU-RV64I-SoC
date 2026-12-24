@@ -188,7 +188,8 @@ module tb_axil_master_slave;
         exp_err   = !mapped || (we && idx == 2'd3);
         if (idx == 2'd3) exp_rdata = ID_VALUE;
         else             exp_rdata = ref_reg[idx];
-        check_true(rsp_err === exp_err, we ? "write: wrong error flag" : "read: wrong error flag");
+        if (we) check_true(rsp_err === exp_err, "write: wrong error flag");
+        else    check_true(rsp_err === exp_err, "read: wrong error flag");
         if (we) begin
             if (exp_err) n_err_w++; else n_ok_w++;
             if (!exp_err)
