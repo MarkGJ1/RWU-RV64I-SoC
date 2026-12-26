@@ -4,3 +4,5 @@ build/
 vivado*.jou
 vivado*.log
 .Xil/
+# Personal notes and reference files, kept local
+docs/Claude Goodies/
