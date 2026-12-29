@@ -14,7 +14,7 @@
 //    plus one datapath block (address, beat counter, ID, error flag).
 //  * No combinatorial path from an AXI input to an AXI output. READY, VALID and
 //    RLAST are registered; RDATA is the memory's own output register.
-//  * Synchronous, active-low reset (ARESETn). Only the FSM and the handshake
+//  * Asynchronous, active-low reset (ARESETn). Only the FSM and the handshake
 //    outputs are reset. Payload registers are don't care while VALID is low.
 //
 // AXI4 coverage (IHI0022H)
@@ -164,7 +164,7 @@ module axi4_mem_slave_bpi #(
     assign rd_beat = (state == READ) && (!RVALID || (RREADY && !RLAST));
 
     // ---- (1) state register ------------------------------------------------
-    always_ff @(posedge ACLK)
+    always_ff @(posedge ACLK or negedge ARESETn)
         if (!ARESETn) state <= IDLE;
         else          state <= next;
 
@@ -214,7 +214,7 @@ module axi4_mem_slave_bpi #(
     end
 
     // ---- (4) output register -----------------------------------------------
-    always_ff @(posedge ACLK)
+    always_ff @(posedge ACLK or negedge ARESETn)
         if (!ARESETn) begin
             AWREADY <= '0;  WREADY <= '0;  BVALID <= '0;
             ARREADY <= '0;  RVALID <= '0;  RLAST  <= '0;

@@ -16,6 +16,7 @@ tests open with their signals grouped by channel. Close an open simulation befor
 | `sim_axi4_mem_slave_bpi_directed.tcl` | `tb_axi4_mem_slave_bpi_directed` | `axi4_mem_slave_bpi` + `generic_bram` | none |
 | `sim_axi4_mem_slave_bpi.tcl` | `tb_axi4_mem_slave_bpi` | `axi4_mem_slave_bpi` + `generic_bram` | `SEED=1 NUM=1500` |
 | `sim_axi4_master_bpi_directed.tcl` | `tb_axi4_master_bpi_directed` | `axi4_master_bpi` + `axi4_mem_slave_bpi` + `generic_bram` | none |
+| `sim_axi4_master_bpi.tcl` | `tb_axi4_master_bpi` | `axi4_master_bpi` + `axi4_mem_slave_bpi` + `generic_bram` | `SEED=1 NUM=3000` |
 
 **Directed** tests (`tb/bus-axi4/directed/`) print one line per check, read them first.
 **Regression** tests (`tb/bus-axi4/regression/`) are random and self-checking, run them

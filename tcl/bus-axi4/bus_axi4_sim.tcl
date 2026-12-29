@@ -34,5 +34,10 @@ namespace eval bus_axil {
             rtl {axi4_master_bpi.sv axi4_mem_slave_bpi.sv}  sim_rtl {generic_bram.sv}
             generic {}  plusargs {}
         } \
+        axi4_master_bpi {
+            top tb_axi4_master_bpi  tb regression/tb_axi4_master_bpi.sv
+            rtl {axi4_master_bpi.sv axi4_mem_slave_bpi.sv}  sim_rtl {generic_bram.sv}
+            generic {}  plusargs {SEED=1 NUM=3000}
+        } \
     ]
 }

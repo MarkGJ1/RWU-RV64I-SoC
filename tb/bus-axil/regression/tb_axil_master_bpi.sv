@@ -212,7 +212,7 @@ module tb_axil_master_bpi;
         ctrl_vec = {AWVALID, WVALID, ARVALID, BREADY, RREADY, cmd_ready, rsp_valid};
         if (rst_run >= 1)
             check_true(!$isunknown(ctrl_vec), "X/Z on a control output after reset");
-        if (prev_rstn) begin
+        if (prev_rstn && rstn) begin              // a reset may drop a waiting VALID
             if (p_awv && !p_awr) check_true(AWVALID && AWADDR == p_awaddr,
                                             "AW dropped or changed before AWREADY");
             if (p_wv  && !p_wr ) check_true(WVALID && WDATA == p_wdata && WSTRB == p_wstrb,
@@ -220,7 +220,7 @@ module tb_axil_master_bpi;
             if (p_arv && !p_arr) check_true(ARVALID && ARADDR == p_araddr,
                                             "AR dropped or changed before ARREADY");
         end
-        if (rst_run >= 1 && !rstn)
+        if ((prev_rstn || rst_run >= 1) && !rstn) // asynchronous: low before the next clock edge
             check_true(!AWVALID && !WVALID && !ARVALID, "VALID high while in reset");
         if (rst_run >= 1) begin
             check_true(AWPROT === PROT && ARPROT === PROT, "AxPROT not driven with PROT");

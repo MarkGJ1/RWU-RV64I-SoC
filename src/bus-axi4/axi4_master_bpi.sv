@@ -14,7 +14,7 @@
 //    plus one datapath block (command, burst length, beat counter, write data).
 //  * No combinatorial path from an AXI input to an AXI output. All AXI outputs
 //    are registers, except RREADY, which follows rd_ready.
-//  * Synchronous, active-low reset (ARESETn). Only the FSM and the handshake
+//  * Asynchronous, active-low reset (ARESETn). Only the FSM and the handshake
 //    outputs are reset. Payload registers are don't care while VALID is low.
 //
 // AXI4 coverage (IHI0022H)
@@ -210,7 +210,7 @@ module axi4_master_bpi #(
     assign rd_done = rd_hs && last;
 
     // ---- (1) state register ------------------------------------------------
-    always_ff @(posedge ACLK)
+    always_ff @(posedge ACLK or negedge ARESETn)
         if (!ARESETn) state <= IDLE;
         else          state <= next;
 
@@ -279,7 +279,7 @@ module axi4_master_bpi #(
     end
 
     // ---- (4) output register -----------------------------------------------
-    always_ff @(posedge ACLK)
+    always_ff @(posedge ACLK or negedge ARESETn)
         if (!ARESETn) begin
             cmd_ready <= '0;  rsp_valid <= '0;
             wr_open   <= '0;  rd_open   <= '0;

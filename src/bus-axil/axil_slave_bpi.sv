@@ -11,7 +11,7 @@
 //      (1) state register   (2) next-state logic (always_comb)
 //      (3) next-output logic (always_comb)   (4) output register
 //    plus one small datapath block that latches addresses/data/responses.
-//  * Synchronous, active-low reset (ARESETn).
+//  * Asynchronous, active-low reset (ARESETn).
 //
 // Native register interface (BPI -> peripheral), single clock:
 //   reg_addr, reg_wdata, reg_wstrb  stable for the whole EXEC cycle
@@ -100,7 +100,7 @@ module axil_slave_bpi #(
     assign wr_sel = AWVALID && WVALID;
 
     // ---- (1) state register ------------------------------------------------
-    always_ff @(posedge ACLK)
+    always_ff @(posedge ACLK or negedge ARESETn)
         if (!ARESETn) state <= IDLE;
         else          state <= next;
 
@@ -148,7 +148,7 @@ module axil_slave_bpi #(
     end
 
     // ---- (4) output register -----------------------------------------------
-    always_ff @(posedge ACLK)
+    always_ff @(posedge ACLK or negedge ARESETn)
         if (!ARESETn) begin
             AWREADY <= '0;  WREADY <= '0;  ARREADY <= '0;
             reg_we  <= '0;  reg_re <= '0;
@@ -162,7 +162,7 @@ module axil_slave_bpi #(
     // ---- datapath: direction, address/data latch, response capture ----------
     // Each register only changes in a state where its channel is not valid, so
     // payloads are stable whenever VALID is high.
-    always_ff @(posedge ACLK)
+    always_ff @(posedge ACLK or negedge ARESETn)
         if (!ARESETn) begin
             is_write  <= '0;
             reg_addr  <= '0;

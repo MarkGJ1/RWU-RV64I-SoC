@@ -58,7 +58,7 @@
 // Default map (illustrative; the real map is the top-level team's): three 4 KiB
 // windows at 0x4000_0000, 0x4000_1000, 0x4000_2000. Parameters that are
 // arrays are sized by N_S / ADDR_W: override them together when you change those.
-// Reset: synchronous, active low.
+// Reset: asynchronous, active low.
 // -----------------------------------------------------------------------------
 
 // =============================================================================
@@ -253,7 +253,7 @@ module axil_xbar_wr #(
     // ------------------------------------------------------------------
     // (1) state register   (2) next-state logic   (3) bookkeeping registers
     // ------------------------------------------------------------------
-    always_ff @(posedge ACLK) begin
+    always_ff @(posedge ACLK or negedge ARESETn) begin
         if (!ARESETn) st <= '0;                        // IDLE = 2'b00 for every master
         else          st <= nx;
     end
@@ -270,7 +270,7 @@ module axil_xbar_wr #(
         end
     end
 
-    always_ff @(posedge ACLK) begin
+    always_ff @(posedge ACLK or negedge ARESETn) begin
         if (!ARESETn) begin
             sel     <= '0;
             aw_done <= '0;
@@ -465,7 +465,7 @@ module axil_xbar_rd #(
     assign s_RRESP  = x_rresp;
 
     // (1) state register  (2) next-state logic
-    always_ff @(posedge ACLK) begin
+    always_ff @(posedge ACLK or negedge ARESETn) begin
         if (!ARESETn) st <= '0;
         else          st <= nx;
     end
@@ -482,7 +482,7 @@ module axil_xbar_rd #(
         end
     end
 
-    always_ff @(posedge ACLK) begin
+    always_ff @(posedge ACLK or negedge ARESETn) begin
         if (!ARESETn) begin
             sel  <= '0;
             busy <= '0;

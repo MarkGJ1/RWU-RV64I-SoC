@@ -24,7 +24,7 @@
 // through: smaller and faster to build, but then it is the user's job to keep
 // the system free of input-to-output paths).
 //
-// Reset: synchronous, active low.
+// Reset: asynchronous, active low.
 // -----------------------------------------------------------------------------
 module axil_skid #(
     parameter int W   = 8,      // payload width
@@ -48,7 +48,7 @@ module axil_skid #(
 
         assign in_ready = !skid_valid;               // flop output, never depends on an input
 
-        always_ff @(posedge clk) begin
+        always_ff @(posedge clk or negedge rstn) begin
             if (!rstn) begin
                 out_valid  <= 1'b0;
                 out_data   <= '0;
