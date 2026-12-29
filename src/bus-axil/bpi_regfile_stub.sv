@@ -14,7 +14,7 @@
 //   0x18 ID    RO, constant ID_VALUE; a WRITE to it returns reg_err (no side effect)
 //   anything else, or a non-8-byte-aligned address -> reg_err (read and write)
 //
-// Reset: synchronous, active low. All registers are cleared by ARESETn and, for
+// Reset: asynchronous, active low. All registers are cleared by ARESETn and, for
 // a clean time-0 state in simulators, also by an initial block.
 // -----------------------------------------------------------------------------
 module bpi_regfile_stub #(
@@ -62,7 +62,7 @@ module bpi_regfile_stub #(
     end
 
     // writes: byte strobes honoured
-    always_ff @(posedge clk) begin
+    always_ff @(posedge clk or negedge ARESETn) begin
         if (!ARESETn) begin
             for (int i = 0; i < 3; i++) regs[i] <= '0;
         end else if (reg_we && mapped && (idx != 2'd3)) begin

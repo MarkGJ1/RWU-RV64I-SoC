@@ -13,8 +13,8 @@
 //      (1) state register   (2) next-state logic (always_comb)
 //      (3) next-output logic (always_comb)   (4) output register
 //    plus one small datapath block that latches the command and the response.
-//  * Synchronous, active-low reset (ARESETn). While ARESETn is low every VALID
-//    output is driven low (after the first reset clock edge), as the spec asks.
+//  * Asynchronous, active-low reset (ARESETn). While ARESETn is low every VALID
+//    output is driven low at once, without a clock edge, as the spec asks.
 //
 // Native interface (requester -> BPI), single clock:
 //   cmd_valid/cmd_ready  A command is accepted on the clock edge where both are
@@ -135,7 +135,7 @@ module axil_master_bpi #(
     assign ARPROT = PROT;
 
     // ---- (1) state register ------------------------------------------------
-    always_ff @(posedge ACLK)
+    always_ff @(posedge ACLK or negedge ARESETn)
         if (!ARESETn) state <= IDLE;
         else          state <= next;
 
@@ -194,7 +194,7 @@ module axil_master_bpi #(
     end
 
     // ---- (4) output register -----------------------------------------------
-    always_ff @(posedge ACLK)
+    always_ff @(posedge ACLK or negedge ARESETn)
         if (!ARESETn) begin
             cmd_ready <= '0;  rsp_valid <= '0;
             AWVALID   <= '0;  WVALID    <= '0;  ARVALID <= '0;
@@ -208,7 +208,7 @@ module axil_master_bpi #(
     // ---- datapath: command latch, response capture ---------------------------
     // The command registers only change on the command handshake, so the AXI
     // payload is stable for as long as any VALID is high.
-    always_ff @(posedge ACLK)
+    always_ff @(posedge ACLK or negedge ARESETn)
         if (!ARESETn) begin
             is_write  <= '0;
             addr_q    <= '0;

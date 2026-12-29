@@ -469,7 +469,6 @@ module tb_axil_xbar;
 
     logic [NS-1:0]  m_aw_hs, m_w_hs, m_b_hs, m_ar_hs, m_r_hs;
     logic [NM-1:0]  s_aw_hs, s_w_hs, s_b_hs, s_ar_hs, s_r_hs;
-    logic [1:0]     st_tmp;
     logic [5*NM+5*NS-1:0] ctrl_vec;
 
     always @(negedge clk) begin
@@ -501,14 +500,9 @@ module tb_axil_xbar;
                        "VALID output high while in reset");
 
         if (!rstn) begin
-            if (prev_rstn) begin                                // reset starts: record which FSM states it hit
-                for (int m = 0; m < NM; m++) begin
-                    st_tmp = dut.u_wr.st[2*m +: 2];
-                    c_rst_wr[(st_tmp == 2'b00) ? 0 : (st_tmp == 2'b01) ? 1 : 2]++;
-                    st_tmp = dut.u_rd.st[2*m +: 2];
-                    c_rst_rd[(st_tmp == 2'b00) ? 0 : (st_tmp == 2'b01) ? 1 : 2]++;
-                end
-            end
+            if (prev_rstn)                                      // asynchronous: low before the next clock edge
+                check_true(!(|s_BVALID) && !(|s_RVALID) && !(|m_AWVALID) && !(|m_ARVALID) && !(|m_WVALID),
+                           "VALID high in reset");
             for (int s = 0; s < NS; s++) begin m_wr_out[s] = 0; m_rd_out[s] = 0; m_aw_seen[s] = 0; m_w_seen[s] = 0; end
             for (int m = 0; m < NM; m++) begin
                 s_aw_n[m] = 0; s_w_n[m] = 0; s_b_n[m] = 0; s_ar_n[m] = 0; s_r_n[m] = 0;
@@ -616,6 +610,15 @@ module tb_axil_xbar;
         p_bv = s_BVALID; p_br = s_BREADY; p_bresp = s_BRESP;
         p_rv = s_RVALID; p_rr = s_RREADY; p_rresp = s_RRESP; p_rdata = s_RDATA;
     end
+
+    // reset starts: record which FSM states it hits. Sampled at the reset edge itself,
+    // because the asynchronous reset clears the states right after it.
+    always @(negedge rstn)
+        if (prev_rstn)
+            for (int m = 0; m < NM; m++) begin
+                c_rst_wr[(dut.u_wr.st[2*m +: 2] == 2'b00) ? 0 : (dut.u_wr.st[2*m +: 2] == 2'b01) ? 1 : 2]++;
+                c_rst_rd[(dut.u_rd.st[2*m +: 2] == 2'b00) ? 0 : (dut.u_rd.st[2*m +: 2] == 2'b01) ? 1 : 2]++;
+            end
 
     // ---------------------------------------------------------------------
     // main

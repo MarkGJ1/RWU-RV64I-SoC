@@ -127,7 +127,10 @@ module tb_axil_master_slave;
     logic [DW/8-1:0] p_ws;
     logic [1:0]      p_bresp, p_rresp;
     always @(negedge clk) begin
-        if (prev_rstn) begin
+        // reset is asynchronous: every VALID drops at once, also one that waits for READY
+        if (prev_rstn && !rstn)
+            check_true(!AWVALID && !WVALID && !ARVALID && !BVALID && !RVALID, "VALID high in reset");
+        if (prev_rstn && rstn) begin
             if (p_awv && !p_awr) check_true(AWVALID && AWADDR == p_awa, "AW changed/dropped before AWREADY");
             if (p_wv  && !p_wr ) check_true(WVALID  && WDATA == p_wd && WSTRB == p_ws, "W changed/dropped before WREADY");
             if (p_bv  && !p_br ) check_true(BVALID  && BRESP == p_bresp, "B changed/dropped before BREADY");
