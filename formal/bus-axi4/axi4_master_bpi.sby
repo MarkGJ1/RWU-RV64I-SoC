@@ -1,0 +1,24 @@
+# Run all:  sh run.sh axi4_master_bpi        One task:  sh run.sh axi4_master_bpi prove
+[tasks]
+prove     full
+prove_32  full
+cover
+
+[options]
+full: mode prove
+full: depth 3
+cover: mode cover
+cover: depth 18
+
+[engines]
+smtbmc yices
+
+[script]
+prove:    read_slang -j 1 -D CHECK --top axi4_master_bpi axi4_master_bpi.sv axi4_master_formal.sv
+prove_32: read_slang -j 1 -D CHECK --top axi4_master_bpi -G DATA_W=32 -G LEN_W=8 -G AXI_ID=4'd5 -G PROT=3'b100 axi4_master_bpi.sv axi4_master_formal.sv
+cover:    read_slang -j 1 -D COVER --top axi4_master_bpi axi4_master_bpi.sv axi4_master_formal.sv
+prep -flatten
+
+[files]
+../../src/bus-axi4/axi4_master_bpi.sv
+axi4_master_formal.sv
