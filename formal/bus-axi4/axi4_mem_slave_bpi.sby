@@ -1,0 +1,44 @@
+# Run all:  sh run.sh axi4_mem_slave_bpi        One task:  sh run.sh axi4_mem_slave_bpi prove
+[tasks]
+prove       full
+prove_base  full
+bram_bmc
+bram_prove
+cover
+wait_aw     waits
+wait_w      waits
+wait_ar     waits
+
+[options]
+full: mode prove
+full: depth 3
+bram_prove: mode prove
+bram_prove: depth 3
+bram_bmc: mode bmc
+bram_bmc: depth 12
+cover: mode cover
+cover: depth 20
+waits: mode bmc
+waits: depth 26
+waits: skip 24
+
+[engines]
+smtbmc yices
+
+[script]
+prove:        read_slang -j 1 -D CHECK -D MEM_MODEL --top axi4_mem_slave_bpi axi4_mem_slave_bpi.sv axi4_slave_formal.sv
+prove_base:   read_slang -j 1 -D CHECK -D MEM_MODEL --top axi4_mem_slave_bpi -G BASE_ADDR=32'h80000000 -G MEM_ADDR_W=14 axi4_mem_slave_bpi.sv axi4_slave_formal.sv
+bram_bmc:     read_slang -j 1 -D CHECK --top formal_top_bram axi4_mem_slave_bpi.sv generic_bram.sv formal_top_bram.sv axi4_slave_formal.sv
+bram_prove:   read_slang -j 1 --top bram_formal generic_bram.sv bram_formal.sv
+cover:        read_slang -j 1 -D COVER -D MEM_MODEL --top axi4_mem_slave_bpi axi4_mem_slave_bpi.sv axi4_slave_formal.sv
+wait_aw:      read_slang -j 1 -D STRICT_WAIT -D WAIT_AW --top axi4_mem_slave_bpi axi4_mem_slave_bpi.sv axi4_slave_formal.sv
+wait_w:       read_slang -j 1 -D STRICT_WAIT -D WAIT_W --top axi4_mem_slave_bpi axi4_mem_slave_bpi.sv axi4_slave_formal.sv
+wait_ar:      read_slang -j 1 -D STRICT_WAIT --top axi4_mem_slave_bpi axi4_mem_slave_bpi.sv axi4_slave_formal.sv
+prep -flatten
+
+[files]
+../../src/bus-axi4/axi4_mem_slave_bpi.sv
+../../src/bus-axi4/generic_bram.sv
+axi4_slave_formal.sv
+formal_top_bram.sv
+bram_formal.sv

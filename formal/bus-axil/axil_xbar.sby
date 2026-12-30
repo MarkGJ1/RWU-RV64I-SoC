@@ -1,0 +1,33 @@
+# Run all:  sh run.sh axil_xbar        One task:  sh run.sh axil_xbar wr
+[tasks]
+wr        full w
+wr_3x2    full w
+wr_wires  full w
+wr_cover  cov w
+rd        full r
+rd_3x2    full r
+rd_wires  full r
+rd_cover  cov r
+[options]
+full: mode prove
+full: depth 2
+cov: mode cover
+cov: depth 14
+[engines]
+smtbmc yices
+[script]
+wr:       read_slang -j 1 -D CHECK --top axil_xbar_wr axil_xbar.sv axil_skid.sv axil_xbar_wr_formal.sv
+# 3 masters, 2 overlapping windows of different size
+wr_3x2:   read_slang -j 1 -D CHECK --top axil_xbar_wr -G N_M=3 -G N_S=2 -G SLAVE_BASE=64'h2000000020001000 -G SLAVE_MASK=64'hF0000000FFFFF000 axil_xbar.sv axil_skid.sv axil_xbar_wr_formal.sv
+wr_wires: read_slang -j 1 -D CHECK --top axil_xbar_wr -G REGISTER_PORTS=1'b0 axil_xbar.sv axil_skid.sv axil_xbar_wr_formal.sv
+wr_cover: read_slang -j 1 -D COVER --top axil_xbar_wr axil_xbar.sv axil_skid.sv axil_xbar_wr_formal.sv
+rd:       read_slang -j 1 -D CHECK --top axil_xbar_rd axil_xbar.sv axil_skid.sv axil_xbar_rd_formal.sv
+rd_3x2:   read_slang -j 1 -D CHECK --top axil_xbar_rd -G N_M=3 -G N_S=2 -G SLAVE_BASE=64'h2000000020001000 -G SLAVE_MASK=64'hF0000000FFFFF000 axil_xbar.sv axil_skid.sv axil_xbar_rd_formal.sv
+rd_wires: read_slang -j 1 -D CHECK --top axil_xbar_rd -G REGISTER_PORTS=1'b0 axil_xbar.sv axil_skid.sv axil_xbar_rd_formal.sv
+rd_cover: read_slang -j 1 -D COVER --top axil_xbar_rd axil_xbar.sv axil_skid.sv axil_xbar_rd_formal.sv
+prep -flatten
+[files]
+../../src/bus-axil/axil_xbar.sv
+../../src/bus-axil/axil_skid.sv
+w: axil_xbar_wr_formal.sv
+r: axil_xbar_rd_formal.sv

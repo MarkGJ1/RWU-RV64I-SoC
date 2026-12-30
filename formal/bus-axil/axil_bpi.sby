@@ -1,0 +1,46 @@
+# Run all:  sh run.sh axil_bpi        One task:  sh run.sh axil_bpi slave
+[tasks]
+slave     full s
+slave_32  full s
+slave_cover  cov s
+slave_wait_aw waits s
+slave_wait_ar waits s
+slave_ar_served serve s
+master    full m
+master_32 full m
+master_cover cov m
+skid      full k
+
+[options]
+full: mode prove
+full: depth 3
+cov: mode cover
+cov: depth 14
+serve: mode prove
+serve: depth 12
+waits: mode bmc
+waits: depth 26
+
+[engines]
+smtbmc yices
+
+[script]
+slave:         read_slang -j 1 -D CHECK --top axil_slave_bpi axil_slave_bpi.sv axil_slave_formal.sv
+slave_32:      read_slang -j 1 -D CHECK --top axil_slave_bpi -G DATA_W=32 axil_slave_bpi.sv axil_slave_formal.sv
+slave_cover:   read_slang -j 1 -D COVER --top axil_slave_bpi axil_slave_bpi.sv axil_slave_formal.sv
+slave_wait_aw: read_slang -j 1 -D STRICT_WAIT -D WAIT_AW --top axil_slave_bpi axil_slave_bpi.sv axil_slave_formal.sv
+slave_wait_ar: read_slang -j 1 -D STRICT_WAIT --top axil_slave_bpi axil_slave_bpi.sv axil_slave_formal.sv
+slave_ar_served: read_slang -j 1 -D AR_SERVED -D CHECK --top axil_slave_bpi axil_slave_bpi.sv axil_slave_formal.sv
+master:        read_slang -j 1 -D CHECK --top axil_master_bpi axil_master_bpi.sv axil_master_formal.sv
+master_32:     read_slang -j 1 -D CHECK --top axil_master_bpi -G DATA_W=32 -G PROT=3'b101 axil_master_bpi.sv axil_master_formal.sv
+master_cover:  read_slang -j 1 -D COVER --top axil_master_bpi axil_master_bpi.sv axil_master_formal.sv
+skid:          read_slang -j 1 --top axil_skid axil_skid.sv axil_skid_formal.sv
+prep -flatten
+
+[files]
+s: ../../src/bus-axil/axil_slave_bpi.sv
+s: axil_slave_formal.sv
+m: ../../src/bus-axil/axil_master_bpi.sv
+m: axil_master_formal.sv
+k: ../../src/bus-axil/axil_skid.sv
+k: axil_skid_formal.sv
