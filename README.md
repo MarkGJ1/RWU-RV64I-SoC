@@ -5,8 +5,10 @@ A RISC-V chip developed by students at the University of Ravensburg-Weingarten.
 A scan-testable, pipelined **RV64I** microprocessor written in SystemVerilog, built in the
 M.Sc. SoC course (WS26).
 
-- **Bus system:** AXI. Full AXI4 links between the core and the instruction/data memories,
-  and an AXI4-Lite crossbar for the peripherals.
+- **Core:** pipelined RV64I with register file, ALU, instruction decoder, hazard unit and
+  interrupt handling.
+- **Memories:** separate I-Mem and D-Mem, plus external flash.
+- **Interconnect:** AXI4 to the memories, AXI4-Lite to the peripherals.
 - **Testability:** a single clock domain, a TAP controller and a scan chain, so that a
   simple scan test can be shown.
 - **Software:** system software in Assembler/C, built with a CMake toolchain.
@@ -53,7 +55,7 @@ history easy to follow for everyone.
    git push -u origin jdoe/alu-adder
    ```
    Commit messages start with the block: `<block>: short summary`
-   (e.g. `tcl/bus-axil: add xsim scripts`).
+   (e.g. `regfile: fix write enable`).
 7. **Wait for a colleague to review your PR** before merging. You may skip the review for
    your very first PR, or when time is short.
 8. **Keep the history linear: only one team member merges at a time, and rebase onto
@@ -85,6 +87,7 @@ something about these rules or the repository changed, bring it up and we'll dis
 | `src/<block>/` | Synthesizable RTL, one folder per block |
 | `tb/<block>/` | Testbenches for that block |
 | `tcl/<block>/` | Vivado TCL scripts: create the project and run the block's simulations |
+| `formal/<block>/` | Formal checks for that block, with a README on how to run them |
 | `docs/` | Specifications and other documentation (e.g. the [Git cheat sheet](docs/git-cheatsheet.md)) |
 
 ## Module status
@@ -101,9 +104,7 @@ Status: `done` · `in progress` · `open` · `on hold`
 | Instruction memory | I-Mem (load via JTAG) | open |
 | Data memory | D-Mem | open |
 | GPIO | GPIO | open |
-| Bus + BPI | AXI4-Lite master/slave BPIs, crossbar, skid buffer | done |
-| Bus + BPI | Full-AXI4 I-side master BPI | on hold |
-| Bus + BPI | Full-AXI4 D-side master BPI, AXI4-to-Lite bridge, peripheral FIFO | open |
+| Bus + BPI | AXI4 and AXI4-Lite bus: BPIs, crossbar, bus top level | done |
 | CGU | Clock generation unit | open |
 | Toolchain | CMake, all instructions, regression, memory map | open |
 | IRQ | IRQ handling (inside CPU) | open |
